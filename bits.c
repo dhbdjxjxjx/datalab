@@ -1,399 +1,386 @@
-/* 
- * CS:APP Data Lab 
- * 
- * <Please put your name and userid here>
- * 
+/*
+ * CS:APP Data Lab
+ *
+ * 姓名：郭京涛
+ * 学号：25303050235
+ *
  * bits.c - Source file with your solutions to the Lab.
- *          This is the file you will hand in to your instructor.
- *
- * WARNING: Do not include the <stdio.h> header; it confuses the dlc
- * compiler. You can still use printf for debugging without including
- * <stdio.h>, although you might get a compiler warning. In general,
- * it's not good practice to ignore compiler warnings, but in this
- * case it's OK.  
  */
 
-#if 0
-/*
- * Instructions to Students:
- *
- * STEP 1: Read the following instructions carefully.
- */
-
-You will provide your solution to the Data Lab by
-editing the collection of functions in this source file.
-
-INTEGER CODING RULES:
-
-  Replace the "return" statement in each function with one
-  or more lines of C code that implements the function. Your code 
-  must conform to the following style:
- 
-  int Funct(arg1, arg2, ...) {
-      /* brief description of how your implementation works */
-      int var1 = Expr1;
-      ...
-      int varM = ExprM;
-
-      varJ = ExprJ;
-      ...
-      varN = ExprN;
-      return ExprR;
-  }
-
-  Each "Expr" is an expression using ONLY the following:
-  1. Integer constants 0 through 255 (0xFF), inclusive. You are
-      not allowed to use big constants such as 0xffffffff.
-  2. Function arguments and local variables (no global variables).
-  3. Unary integer operations ! ~
-  4. Binary integer operations & ^ | + << >>
-    
-  Some of the problems restrict the set of allowed operators even further.
-  Each "Expr" may consist of multiple operators. You are not restricted to
-  one operator per line.
-
-  You are expressly forbidden to:
-  1. Use any control constructs such as if, do, while, for, switch, etc.
-  2. Define or use any macros.
-  3. Define any additional functions in this file.
-  4. Call any functions.
-  5. Use any other operations, such as &&, ||, -, or ?:
-  6. Use any form of casting.
-  7. Use any data type other than int.  This implies that you
-     cannot use arrays, structs, or unions.
-
- 
-  You may assume that your machine:
-  1. Uses 2s complement, 32-bit representations of integers.
-  2. Performs right shifts arithmetically.
-  3. Has unpredictable behavior when shifting if the shift amount
-     is less than 0 or greater than 31.
-  4. Interprets integer expressions using the Data Lab 32-bit bit-vector
-     model: results outside the signed range retain their low 32 bits.
-
-
-EXAMPLES OF ACCEPTABLE CODING STYLE:
-  /*
-   * pow2plus1 - returns 2^x + 1, where 0 <= x <= 31
-   */
-  int pow2plus1(int x) {
-     /* exploit ability of shifts to compute powers of 2 */
-     return (1 << x) + 1;
-  }
-
-  /*
-   * pow2plus4 - returns 2^x + 4, where 0 <= x <= 31
-   */
-  int pow2plus4(int x) {
-     /* exploit ability of shifts to compute powers of 2 */
-     int result = (1 << x);
-     result += 4;
-     return result;
-  }
-
-FLOATING POINT CODING RULES
-
-For the problems that require you to implement floating-point operations,
-the coding rules are less strict.  You are allowed to use looping and
-conditional control.  You are allowed to use both ints and unsigneds.
-You can use arbitrary integer and unsigned constants. You can use any arithmetic,
-logical, or comparison operations on int or unsigned data.
-
-You are expressly forbidden to:
-  1. Define or use any macros.
-  2. Define any additional functions in this file.
-  3. Call any functions.
-  4. Use any form of casting.
-  5. Use any data type other than int or unsigned.  This means that you
-     cannot use arrays, structs, or unions.
-  6. Use any floating point data types, operations, or constants.
-
-
-NOTES:
-  1. Use the dlc (data lab checker) compiler (described in the handout) to 
-     check the legality of your solutions.
-  2. Each function has a maximum number of operations (integer, logical,
-     or comparison) that you are allowed to use for your implementation
-     of the function.  The max operator count is checked by dlc.
-     Note that assignment ('=') is not counted; you may use as many of
-     these as you want without penalty.
-  3. Use the btest test harness to check your functions for correctness.
-  4. Use the BDD checker to formally verify your functions
-  5. The maximum number of ops for each function is given in the
-     header comment for each function. If there are any inconsistencies 
-     between the maximum ops in the writeup and in this file, consider
-     this file the authoritative source.
-
-/*
- * STEP 2: Modify the following functions according the coding rules.
- * 
- *   IMPORTANT. TO AVOID GRADING SURPRISES:
- *   1. Use the dlc compiler to check that your solutions conform
- *      to the coding rules.
- *   2. Use the BDD checker to formally verify that your solutions produce 
- *      the correct answers.
- */
-
-
-#endif
 #include "bits.h"
 
 // P1
-/* 
+/*
  * signMask - return a mask with only the most significant bit set (0x80000000)
  *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 2
- *   Rating: 1
  */
 int signMask(void) {
-  return 1;
+  return 1 << 31;
 }
 
 // P2
-/* 
- * bitXor - x^y using only ~ and & 
- *   Example: bitXor(4, 5) = 1, bitXor(7, 7) = 0
- *   Legal ops: ~ &
+/*
+ * bitXor - x^y using only ~ and &
  *   Max ops: 8
- *   Rating: 2
  */
 int bitXor(int x, int y) {
-	return 2;
+  return ~(x & y) & ~(~x & ~y);
 }
 
 // P3
 /*
  * negativePart - return -x if x < 0, otherwise return 0
- *   Examples: negativePart(-10) = 10, negativePart(5) = 0
- *   Legal ops: ! ~ & ^ | + << >>
  *   Max ops: 6
- *   Rating: 3
  */
 int negativePart(int x){
-  return 3;
+  int m = x >> 31;
+  return (m & ~x) + (m & 1);
 }
-
 
 // P4
 /*
- * copyByteWithin - copy byte src of x to byte dst, leaving all other bytes unchanged
- *   Bytes are numbered from 0 (least significant) to 3 (most significant).
- *   You can assume 0 <= src <= 3 and 0 <= dst <= 3.
- *   Example: copyByteWithin(0x11223344, 0, 2) = 0x11443344
- *   Legal ops: ! ~ & ^ | + << >>
+ * copyByteWithin - copy byte src of x to byte dst, leaving other bytes unchanged
  *   Max ops: 12
- *   Rating: 4
  */
 int copyByteWithin(int x, int src, int dst) {
-  return 4;
+  int s = src << 3;
+  int d = dst << 3;
+  int v = (x >> s) & 255;
+  int clear = ~(255 << d);
+  return (x & clear) | (v << d);
 }
 
 // P5
-/* 
- * logicalShift - shift x to the right by n bits, using a logical shift
- *   Can assume that 0 <= n <= 31
- *   Examples: logicalShift(0x87654321,4) = 0x08765432
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * logicalShift - logical right shift
  *   Max ops: 20
- *   Rating: 4
  */
 int logicalShift(int x, int n) {
-  return 5;
+  int high = (1 << 31) >> n;
+  return (x >> n) & ~(high << 1);
 }
 
 // P6
 /*
- * swapNibblePairs - swap the low and high 4 bits within each byte of x
- *   Examples: swapNibblePairs(0xAB) = 0xBA
- *   Legal ops: ! ~ & ^ | + << >>
+ * swapNibblePairs - swap the low and high 4 bits within each byte
  *   Max ops: 18
- *   Rating: 4
  */
 int swapNibblePairs(int x) {
-  return 6;
+  int m = 15;
+  m = m | (m << 8);
+  m = m | (m << 16);
+  return ((x & m) << 4) | ((x >> 4) & m);
 }
 
 // P7
 /*
- * secondLowestZeroBit - return a mask that marks the position of the second least significant 0 bit
- *   Examples: secondLowestZeroBit(0xFFFFFFFA) = 0x4, secondLowestZeroBit(0x7FFFFFFF) = 0
- *             secondLowestZeroBit(-1) = 0
- *   Legal ops: ! ~ & ^ | + << >>
+ * secondLowestZeroBit - mask of the second least significant 0 bit
  *   Max ops: 8
- *   Rating: 4
  */
 int secondLowestZeroBit(int x) {
-  return 7;
+  int t = ~x;
+  int low = t & (~t + 1);
+  int rest = t ^ low;
+  return rest & (~rest + 1);
 }
 
 // P8
 /*
- * oddParity - return the odd parity bit of x, that is,
- *      when the number of 1s in the binary representation of x is even, then the return 1, otherwise return 0.
- *   Examples: oddParity(5) = 1, oddParity(7) = 0
- *   Legal ops: ! ~ & ^ | + << >>
+ * oddParity - 1 when the number of 1s is even, else 0
  *   Max ops: 56
- *   Rating: 5
  */
 int oddParity(int x) {
-  return 8;
+  int y = x;
+  y = y ^ (y >> 16);
+  y = y ^ (y >> 8);
+  y = y ^ (y >> 4);
+  y = y ^ (y >> 2);
+  y = y ^ (y >> 1);
+  return !(y & 1);
 }
 
 // P9
-/* 
- * rotateRightBits - rotate x to right by n bits
- *   you can assume n >= 0
- *   Examples: rotateRightBits(0x12345678, 8) = 0x78123456
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * rotateRightBits - rotate x right by n bits
  *   Max ops: 16
- *   Rating: 5
  */
 int rotateRightBits(int x, int n) {
-  return 9;
+  int k = n & 31;
+  int hi = (x >> k) & ~(((1 << 31) >> k) << 1);
+  int lo = x << ((32 + (~k + 1)) & 31);
+  return hi | lo;
 }
 
 // P10
 /*
- * roundEvenPow2 - round nonnegative x to the nearest multiple of 2^n.
- *   If x is exactly halfway between two multiples, choose the multiple whose
- *   quotient by 2^n is even.
- *   You can assume 0 <= x <= 0x3fffffff and 1 <= n <= 16.
- *   Examples: roundEvenPow2(10, 2) = 8, roundEvenPow2(14, 2) = 16
- *   Legal ops: ! ~ & ^ | + << >>
+ * roundEvenPow2 - round x to the nearest multiple of 2^n, ties to even quotient
  *   Max ops: 24
- *   Rating: 5
  */
 int roundEvenPow2(int x, int n) {
-  return 10;
+  int p = 1 << n;
+  int mask = p + ~0;
+  int low = x & mask;
+  int base = x >> n;
+  int half = p >> 1;
+  int odd = base & 1;
+  int add = (low + (half + ~0) + odd) >> n;
+  return (base + add) << n;
 }
 
 // P11
-/* 
- * midpointTowardFirst - return the exact mathematical midpoint (x+y)/2
- *   without overflow. If the exact midpoint lies halfway between two
- *   integers, choose the adjacent integer that is closer to the first
- *   argument x.
- *   Examples: midpointTowardFirst(4, 7) = 5,
- *             midpointTowardFirst(7, 4) = 6
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * midpointTowardFirst - (x+y)/2 exactly; ties choose the neighbour closer to x
  *   Max ops: 32
- *   Rating: 5
  */
 int midpointTowardFirst(int x, int y) {
-  return 11;
+  int flo = (x & y) + ((x ^ y) >> 1);
+  int nx = ~x;
+  int yltx = (((y & nx) | (~(y ^ x) & (y + nx + 1))) >> 31) & 1;
+  int odd = (x ^ y) & 1;
+  return flo + (odd & yltx);
 }
 
-
 // P12
-/* 
- * isBetweenEitherOrder - return 1 when x lies in the inclusive interval whose
- *   endpoints are a and b. The endpoints may be given in either order.
- *   Example: isBetweenEitherOrder(5, 8, 3) = 1.
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * isBetweenEitherOrder - 1 when x is in the interval spanned by a and b
  *   Max ops: 48
- *   Rating: 7
  */
 int isBetweenEitherOrder(int x, int a, int b) {
-  return 12;
+  int nb = ~b;
+  int ab = ((a & nb) | (~(a ^ b) & (a + nb + 1))) >> 31;
+  int mask = ab;
+  int lo = (a & mask) | (b & ~mask);
+  int hi = (b & mask) | (a & ~mask);
+  int nlo = ~lo;
+  int l1 = ((x & nlo) | (~(x ^ lo) & (x + nlo + 1))) >> 31;
+  int l2 = ((hi & ~x) | (~(hi ^ x) & (hi + ~x + 1))) >> 31;
+  return ((l1 | l2) ^ 1) & 1;
 }
 
 // P13
-/* 
- * mul5Sat - return x*5, and if x*5 overflow, change the result to 
- * INT_MAX(0x7fffffff) or INT_MIN(0x80000000) correspondingly
- *   Examples: mul5Sat(1) = 0x5, mul5Sat(0x40000000) = 0x7fffffff
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * mul5Sat - x*5 with saturation
  *   Max ops: 30
- *   Rating: 7
  */
 int mul5Sat(int x) {
-  return 13;
+  int top = 1 << 31;
+  int s = x + x;
+  int t = s + x;
+  int u = t + x;
+  int v = u + x;
+  int ovf = ((x ^ s) | (x ^ t) | (x ^ u) | (x ^ v)) >> 31;
+  int mn = x >> 31;
+  int sat = (mn & top) | (~mn & ~top);
+  return v ^ ((v ^ sat) & ovf);
 }
 
 // P14
-/* 
- * classifyAdd3 - classify the exact mathematical sum x+y+z.
- *   Return 1 if the sum is greater than INT_MAX, -1 if it is less than
- *   INT_MIN, and 0 otherwise. You may not use a wider integer type.
- *   Legal ops: ! ~ & ^ | + << >>
+/*
+ * classifyAdd3 - 1 if x+y+z > INT_MAX, -1 if < INT_MIN, else 0
  *   Max ops: 52
- *   Rating: 7
  */
 int classifyAdd3(int x, int y, int z) {
-  return 14;
+  int s1 = x + y;
+  int c1 = ((x & y) | ((x | y) & ~s1)) >> 31;
+  int s2 = s1 + z;
+  int c2 = ((s1 & z) | ((s1 | z) & ~s2)) >> 31;
+  int H = (x >> 31) + (y >> 31) + (z >> 31) + (c1 & 1) + (c2 & 1);
+  int posH = ((H >> 31) + 1) & (!!H);
+  int negH = ((H + 1) >> 31) & 1;
+  int s2neg = (s2 >> 31) & 1;
+  int pos = posH | ((!H) & s2neg);
+  int neg = negH | ((!(H + 1)) & (s2neg ^ 1));
+  return (pos & 1) | (~neg + 1);
 }
 
 // P15
 /*
- * floatScaleThreeHalves - Return bit-level equivalent of expression f*3/2 for
- *   floating point argument f.
- *   Both the argument and result are passed as unsigned int's, but
- *   they are to be interpreted as the bit-level representation of
- *   single-precision floating point values.
- *   Use round-to-nearest-even. Preserve the sign of both +0 and -0.
- *   When argument is NaN, return argument.
- *   Legal ops: Any integer / unsigned operations incl. ||, &&. also if, while
+ * floatScaleThreeHalves - f * 1.5 with round-to-nearest-even
  *   Max ops: 60
- *   Rating: 7
  */
 unsigned floatScaleThreeHalves(unsigned uf) {
-  return 15;
+  unsigned sign = uf & 0x80000000u;
+  unsigned exp = (uf >> 23) & 0xFFu;
+  unsigned frac = uf & 0x7FFFFFu;
+  unsigned m, p, e, lost, q, t;
+
+  if (exp == 0xFFu)
+    return uf;
+  if (exp == 0 && frac == 0)
+    return uf;
+
+  if (exp == 0) {
+    m = frac;
+    e = 1;
+  } else {
+    m = frac | 0x800000u;
+    e = exp;
+  }
+
+  p = m * 3u;
+
+  if (p >= 0x2000000u) {
+    lost = p & 3u;
+    p >>= 2;
+    e += 2;
+    if (lost > 2u || (lost == 2u && (p & 1u)))
+      p++;
+  } else if (p >= 0x1000000u) {
+    lost = p & 1u;
+    p >>= 1;
+    e += 1;
+    if (lost && (p & 1u))
+      p++;
+  }
+  if (p == 0x1000000u) {
+    p >>= 1;
+    e++;
+  }
+
+  if (e == 1) {
+    q = p >> 1;
+    if (p & 1u)
+      q += (q & 1u);
+    return sign | q;
+  }
+
+  t = e - 1;
+  if (t >= 255u)
+    return sign | 0x7F800000u;
+  return sign | (t << 23) | (p & 0x7FFFFFu);
 }
 
 // P16
-/* 
- * floatRoundEven - round the floating-point value represented by uf to the
- *   nearest integer, with halfway cases rounded to the even integer. Return
- *   the bit-level representation of that integer as a single-precision float.
- *   If rounding produces zero, preserve the input sign; thus a negative
- *   value that rounds to zero returns -0. When uf is NaN or infinity,
- *   return uf unchanged.
- *   Legal ops: Any integer / unsigned operations incl. ||, &&. also if, while
+/*
+ * floatRoundEven - round to the nearest integer, ties to even
  *   Max ops: 65
- *   Rating: 10
  */
 unsigned floatRoundEven(unsigned uf) {
-  return 16;
+  unsigned sign = uf & 0x80000000u;
+  unsigned exp = (uf >> 23) & 0xFFu;
+  unsigned frac = uf & 0x7FFFFFu;
+  unsigned m, shift, q, rem, half, t;
+  int k;
+
+  if (exp == 0xFFu)
+    return uf;
+  if (exp == 0)
+    return sign;
+  if (exp < 126u)
+    return sign;
+  if (exp == 126u) {
+    if (frac == 0)
+      return sign;
+    return sign | 0x3F800000u;
+  }
+  if (exp >= 150u)
+    return uf;
+
+  m = frac | 0x800000u;
+  shift = 150u - exp;
+  q = m >> shift;
+  rem = m & ((1u << shift) - 1u);
+  half = 1u << (shift - 1u);
+  if (rem > half || (rem == half && (q & 1u)))
+    q++;
+  if (q == 0)
+    return sign;
+
+  k = 0;
+  t = q;
+  while (t > 1u) {
+    t >>= 1;
+    k++;
+  }
+  if (k <= 23)
+    return sign | ((127 + k) << 23) | ((q << (23 - k)) & 0x7FFFFFu);
+  return sign | ((127 + k) << 23);
 }
 
 // P17
 /*
- * float_i2f - Return bit-level equivalent of expression (float) x.
- *   Result is returned as unsigned int, but
- *   it is to be interpreted as the bit-level representation of a
- *   single-precision floating point values.
- *   Legal ops: Any integer / unsigned operations incl. ||, &&. also if, while
+ * float_i2f - (float) x
  *   Max ops: 40
- *   Rating: 10
  */
 unsigned float_i2f(int x) {
-  return 17;
+  unsigned s = 0, u, frac, rem, half;
+  int k = 0, sh, e;
+
+  if (x == 0)
+    return 0;
+  if (x < 0) {
+    s = 0x80000000u;
+    u = ~x + 1;
+  } else {
+    u = x;
+  }
+
+  while ((u >> k) > 1u)
+    k++;
+
+  e = k + 127;
+  if (k <= 23) {
+    frac = u << (23 - k);
+    frac = frac & 0x7FFFFFu;
+  } else {
+    sh = k - 23;
+    frac = u >> sh;
+    rem = u & ((1u << sh) - 1u);
+    half = 1u << (sh - 1);
+    if (rem > half || (rem == half && (frac & 1u))) {
+      frac++;
+      if (frac == 0x1000000u) {
+        frac = 0;
+        e++;
+      }
+    }
+    frac = frac & 0x7FFFFFu;
+  }
+  return s | (e << 23) | frac;
 }
-
-
 
 // P18
 /*
- * bitCount - return count of number of 1's in the binary representation of x
- *   Examples: bitCount(5) = 2, bitCount(7) = 3
- *   Legal ops: ! ~ & ^ | + << >>
+ * bitCount - number of 1s in x
  *   Max ops: 40
- *   Rating: 10
  */
 int bitCount(int x) {
-  return 18;
+  int m1 = 0x55 | (0x55 << 8);
+  int m2 = 0x33 | (0x33 << 8);
+  int m4 = 0x0f | (0x0f << 8);
+  m1 = m1 | (m1 << 16);
+  m2 = m2 | (m2 << 16);
+  m4 = m4 | (m4 << 16);
+
+  x = (x & m1) + ((x >> 1) & m1);
+  x = (x & m2) + ((x >> 2) & m2);
+  x = (x & m4) + ((x >> 4) & m4);
+  x = (x + (x >> 8)) & (0xff | (0xff << 16));
+  x = (x + (x >> 16)) & 0x3f;
+  return x;
 }
 
 // P19
 /*
- * bitReverse - Reverse bits in an 32-bit integer
- *   Examples: bitReverse(0x80000004) = 0x20000001
- *             bitReverse(0x7FFFFFFF) = 0xFFFFFFFE
- *   Legal ops: ! ~ & ^ | + << >>
+ * bitReverse - reverse the 32 bits of x
  *   Max ops: 34
- *   Rating: 10
  */
 int bitReverse(int x)
 {
-  return 19;
+  int m1 = 0x55 | (0x55 << 8);
+  int m2 = 0x33 | (0x33 << 8);
+  int m4 = 0x0f | (0x0f << 8);
+  int m8 = 0xff | (0xff << 16);
+  int m16 = 0xff | (0xff << 8);
+  m1 = m1 | (m1 << 16);
+  m2 = m2 | (m2 << 16);
+  m4 = m4 | (m4 << 16);
+
+  x = ((x >> 1) & m1) | ((x & m1) << 1);
+  x = ((x >> 2) & m2) | ((x & m2) << 2);
+  x = ((x >> 4) & m4) | ((x & m4) << 4);
+  x = ((x >> 8) & m8) | ((x & m8) << 8);
+  x = ((x >> 16) & m16) | (x << 16);
+  return x;
 }
